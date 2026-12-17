@@ -1,0 +1,10 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root{--bg:#FAFAF8;--surface:#FFFFFF;--text:#16181D;--accent:#3F6212;--on-accent:#FFFFFF;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0F1115;--surface:#1A1D24;--text:#F2F3F5;--accent:#C6F432;--on-accent:#0F1115;color-scheme:dark}
+h1,h2,.num{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700}
+h1{font-size:2.75rem!important;line-height:1}
+h1,h2{font-style:italic;font-weight:800}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .4s ease-out}}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+@layer components{.btn{@apply min-h-12 rounded-full px-5 font-semibold bg-surface}.btn-main{@apply btn bg-accent text-onaccent}}
