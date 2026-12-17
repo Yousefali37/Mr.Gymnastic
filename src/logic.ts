@@ -12,15 +12,15 @@ export async function lastSets(exerciseId: string, before: number): Promise<SetR
   return best ? db.sets.where('workoutExerciseId').equals(best.l.id!).sortBy('order') : [];
 }
 
-export async function addExercise(workoutId: number, exerciseId: string) {
+export async function addExercise(workoutId: number, exerciseId: string, count = 0, target: { weight?: number; reps?: number } = {}) {
   const workout = await db.workouts.get(workoutId);
   if (!workout) return;
   const prev = await lastSets(exerciseId, workout.startedAt);
   await db.transaction('rw', db.workoutExercises, db.sets, async () => {
     const links = await db.workoutExercises.where('workoutId').equals(workoutId).toArray();
-    const id = await db.workoutExercises.add({ workoutId, exerciseId, order: Math.max(0, ...links.map(l => l.order)) + 1 });
-    await db.sets.bulkAdd((prev.length ? prev : [{ isWarmup: false } as SetRow]).map((s, order) => ({
-      workoutExerciseId: id, order, weightKg: s.weightKg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM, isWarmup: s.isWarmup })));
+    const id = await db.workoutExercises.add({ workoutId, exerciseId, order: Math.max(0, ...links.map(l => l.order)) + 1, targetWeight: target.weight, targetReps: target.reps });
+    // actual values start empty; previous results and targets are only placeholders
+    await db.sets.bulkAdd(Array.from({ length: count || prev.length || 1 }, (_, order) => ({ workoutExerciseId: id, order, isWarmup: !count && !!prev[order]?.isWarmup })));
   });
 }
 
@@ -57,7 +57,7 @@ export async function finishWorkout(id: number) {
     await db.sets.bulkDelete(all.filter(s => !s.completedAt).map(s => s.id!));
     for (const linkId of ids) if (!all.some(s => s.workoutExerciseId === linkId && s.completedAt)) await db.workoutExercises.delete(linkId);
     const w = await db.workouts.get(id);
-    if (w && !w.finishedAt) await db.workouts.update(id, { finishedAt: Date.now() });
+    if (w && !w.finishedAt) await db.workouts.update(id, { finishedAt: Date.now(), pausedAt: undefined, pausedMs: (w.pausedMs ?? 0) + (w.pausedAt ? Date.now() - w.pausedAt : 0) });
   });
   return true;
 }

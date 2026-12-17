@@ -13,11 +13,13 @@ import '@fontsource/barlow-condensed/800-italic.css';
 import { Summary, WorkoutScreen } from './Workout';
 import Progress from './Progress';
 import RestBar from './Rest';
+import Coach from './CoachScreen';
+import Program from './Program';
 import './index.css';
 
 const icons = ['M3 10v4M6 6v12M18 6v12M21 10v4M6 12h12', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
-  'M3 17l6-6 4 4 8-9', 'M4 7h10M18 7h2M14 4v6M4 17h2M10 17h10M10 14v6'];
-const tabs = [['/', 'Workout'], ['/exercises', 'Exercises'], ['/progress', 'Progress'], ['/settings', 'Settings']];
+  'M12 3l3 6 6 1-4 4 1 7-6-3-6 3 1-7-4-4 6-1z', 'M3 17l6-6 4 4 8-9', 'M4 7h10M18 7h2M14 4v6M4 17h2M10 17h10M10 14v6'];
+const tabs = [['/', 'Workout'], ['/exercises', 'Exercises'], ['/coach', 'Coach'], ['/progress', 'Progress'], ['/settings', 'Settings']];
 function App() {
   const theme = useLiveQuery(() => db.settings.get(1))?.theme ?? defaults.theme;
   const active = useLiveQuery(() => db.workouts.filter(w => !w.finishedAt).count());
@@ -44,6 +46,8 @@ function App() {
         <Route path="/exercises" element={<ExerciseList />} />
         <Route path="/exercises/new" element={<NewExercise />} />
         <Route path="/exercises/:id" element={<ExerciseDetail />} />
+        <Route path="/coach" element={<Coach />} />
+        <Route path="/program/:id" element={<Program />} />
         <Route path="/progress" element={<Progress />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/timer-test" element={<TimerTest />} />
@@ -53,9 +57,9 @@ function App() {
       </Routes>
     </main>
     <RestBar />
-    <nav className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-gray-500/20 bg-surface p-1.5 shadow-2xl">
-      {tabs.map(([to, label], i) => <NavLink key={to} to={to} end={to === '/'}
-        className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-xs transition-colors ${isActive ? 'bg-accent font-bold text-onaccent' : ''}`}><svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={icons[i]} /></svg>{label}</NavLink>)}
+    <nav className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] mx-auto grid max-w-md grid-cols-5 gap-1 rounded-full border border-gray-500/20 bg-surface p-1.5 shadow-2xl">
+      {tabs.map(([to, label], i) => <NavLink key={to} aria-label={label} to={to} end={to === '/'}
+        className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-xs transition-colors ${isActive ? 'bg-accent font-bold text-onaccent' : ''}`}><svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={icons[i]} /></svg></NavLink>)}
     </nav>
   </BrowserRouter>;
 }

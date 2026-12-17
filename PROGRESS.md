@@ -25,6 +25,21 @@ Timer result: ______ (if it fails and matters, wrap with Capacitor and use local
 - Style: dark by default (changes the spec's Follow phone default), slanted headings, bigger start button, record animation
 - [ ] Add the logo to the home screen and app icons once it is ready
 
+### Coach (code written, not built or tested)
+- [x] Plans, routines, goal and level, progression tips, set effort, muscle balance, check-in, body weight
+- [ ] Body weight chart, routine editing
+- [ ] Test the v1 to v2 database upgrade and backup restore
+
+### Workout system update (builds and passes 2 unit tests; not tried in a browser)
+- [x] Programs: create, rename, edit, duplicate, delete, reorder (arrows), sets/kg/reps per exercise
+- [x] One exercise at a time, exercise list panel, previous/next/skip
+- [x] Empty inputs with placeholders (last time, else target); auto-complete 1.5 s after both values are entered
+- [x] Workout pause (stops the timer, the rest timer and auto-complete), rest timer pause/reset/±15/skip/manual start
+- [x] Icon-only navigation
+- [ ] Muscle group label on programs, drag-and-drop, "Set X of Y" indicator, moving to the next set after rest
+- [ ] Rest timer state is in localStorage, not Dexie
+- [ ] Browser tests: auto-complete, refresh recovery, timers
+
 ## To be made
 ### Phase 1, remaining
 - [ ] Build, deploy, confirm install opens full screen

@@ -1,12 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db';
+import { startRoutine } from './coach';
 import { startWorkout } from './logic';
 const groups = [['Chest', 'chest'], ['Back', 'lats'], ['Legs', 'quadriceps'], ['Shoulders', 'shoulders'], ['Arms', 'biceps'], ['Core', 'abdominals']];
 export default function Home() {
   const workouts = useLiveQuery(() => db.workouts.toArray()) ?? [];
   const settings = useLiveQuery(() => db.settings.get(1));
   const overdue = workouts.some(w => w.finishedAt) && Date.now() - (settings?.lastBackupAt ?? 0) > 14 * 864e5;
+  const plan = useLiveQuery(() => db.routines.toArray())?.find(r => r.day === new Date().getDay());
   const today = new Date();
   const nav = useNavigate();
   const active = workouts.some(w => !w.finishedAt);
@@ -23,6 +25,7 @@ export default function Home() {
     <p className="num text-2xl text-accent">In da Gym</p>
     {overdue && <Link to="/settings" className="btn mt-3 flex items-center">⚠ Back up your history</Link>}
     <button className="btn-main num mt-4 min-h-24 w-full text-3xl italic" onClick={async () => nav(`/workout/${await startWorkout()}`)}>{active ? 'Resume workout' : 'Start workout'}</button>
+    {plan && !active && <button className="btn mt-2 w-full" onClick={async () => nav(`/workout/${await startRoutine(plan)}`)}>Today’s plan: {plan.name}</button>}
     <ul className="my-5 grid grid-cols-7 gap-1">{week.map(d => {
       const done = trained.has(d.toDateString());
       return <li key={d.getDay()} className={`rounded-full py-2 text-center ${done ? 'bg-accent text-onaccent' : 'bg-surface'} ${d.toDateString() === today.toDateString() ? 'ring-2 ring-accent' : ''}`}>
@@ -34,6 +37,7 @@ export default function Home() {
     <div className="grid grid-cols-2 gap-2">{groups.map(([label, m]) =>
       <Link key={m} to={`/exercises?muscle=${m}`} className="num flex h-24 items-end rounded-2xl bg-surface p-3 text-3xl">{label}</Link>)}
     </div>
+    <Link to="/coach" className="btn mt-3 flex items-center">My programs</Link>
     <h2 className="mb-2 mt-5 text-2xl">History</h2>
     {!recent.length && <p>Your finished workouts appear here.</p>}
     {recent.map(w => <Link key={w.id} to={`/workout/${w.id}`} className="btn mb-2 flex items-center justify-between">
