@@ -33,11 +33,18 @@ export default function TimerTest() {
     setNow(Date.now()); setEnd(t); setResult('');
     try { lock.current = await navigator.wakeLock?.request('screen'); } catch { /* not allowed */ }
   }
-  return <>
-    <h1 className="text-3xl font-bold">Timer test</h1>
-    <p className="mt-3">Start, then lock the screen. Run it again and switch to another app. Note whether you hear and feel the alert on time.</p>
-    <p className="my-8 text-center text-7xl font-bold tabular-nums">{end ? Math.max(0, Math.ceil((end - now) / 1000)) : 30}</p>
-    <button className="btn-main w-full" onClick={start}>Start 30 s timer</button>
-    <p className="mt-4" role="status">{result}</p>
-  </>;
+  const sec = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 30;
+  return <div className="space-y-4">
+    <div className="pt-1">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent2">Diagnostics</p>
+      <h1 className="mt-1 !text-[2rem]">Timer test</h1>
+      <p className="mt-1 text-sm text-muted">Start, then lock the screen or switch apps to check whether the alert fires on time.</p>
+    </div>
+    <div className="card p-6 text-center">
+      <p className="label">Countdown</p>
+      <p className="num my-4 text-6xl font-semibold leading-none text-ink">{sec}</p>
+      <button className="btn-main min-h-12 w-full" onClick={start}>Start 30s timer</button>
+    </div>
+    {result && <p className="card text-sm text-muted" role="status">{result}</p>}
+  </div>;
 }

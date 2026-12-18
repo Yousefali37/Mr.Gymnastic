@@ -9,7 +9,7 @@ export interface Item { exerciseId: string; sets: number; weight?: number; reps?
 export interface Checkin { date: string; sleep?: number; soreness?: '' | 'low' | 'medium' | 'high'; weight?: number }
 export type Theme = 'dark' | 'light' | 'system';
 export interface Settings { id: 1; theme: Theme; defaultRestSeconds: number; lastBackupAt?: number; goal?: 'strength' | 'muscle' | 'fitness'; level?: 'beginner' | 'experienced' }
-export const defaults: Settings = { id: 1, theme: 'dark', defaultRestSeconds: 90 };
+export const defaults: Settings = { id: 1, theme: 'light', defaultRestSeconds: 90 };
 export const db = new Dexie('gym') as Dexie & {
   exercises: Table<Exercise, string>; workouts: Table<Workout, number>;
   workoutExercises: Table<WorkoutExercise, number>; sets: Table<SetRow, number>; settings: Table<Settings, number>; routines: Table<Routine, number>; checkins: Table<Checkin, string>;

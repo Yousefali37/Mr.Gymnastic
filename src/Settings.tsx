@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { exportBackup, parseBackup, restore } from './backup';
 import { Link } from 'react-router-dom';
 import { db, defaults, type Theme } from './db';
-const themes: [Theme, string][] = [['dark', 'Dark'], ['light', 'Light'], ['system', 'Follow phone']];
+
+const themes: [Theme, string, string][] = [['light', 'Light', 'Warm and clean'], ['dark', 'Dark', 'Low-light comfort'], ['system', 'System', 'Follow your device']];
 export default function Settings() {
   const s = useLiveQuery(() => db.settings.get(1)) ?? defaults;
   const [msg, setMsg] = useState('');
@@ -25,23 +26,58 @@ export default function Settings() {
       }
     } catch { setMsg('Download stopped. Check your connection and tap again.'); }
   }
-  return <>
-    <h1 className="text-3xl font-bold">Settings</h1>
-    <h2 className="mb-2 mt-6">Theme</h2>
-    <div className="grid grid-cols-3 gap-2">
-      {themes.map(([t, label]) => <button key={t} aria-pressed={s.theme === t}
-        className={s.theme === t ? 'btn-main' : 'btn'} onClick={() => db.settings.put({ ...s, theme: t })}>
-        {s.theme === t ? '✓ ' : ''}{label}</button>)}
+  return <div className="space-y-4">
+    <div className="pt-1">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent2">Settings</p>
+      <h1 className="mt-1 !text-[2rem]">Preferences</h1>
+      <p className="mt-1 text-sm text-muted">Make the app feel right for you.</p>
     </div>
-    <label className="mt-6 block">Default rest (seconds)
-      <input type="number" inputMode="numeric" min={15} step={15} className="min-h-12 w-full rounded-xl bg-surface px-3" value={s.defaultRestSeconds}
-        onChange={e => db.settings.put({ ...s, defaultRestSeconds: +e.target.value })} /></label>
-    <h2 className="mb-2 mt-6">Backup</h2>
-    <button className="btn w-full" onClick={exportBackup}>Export backup</button>
-    <label className="btn mt-2 flex items-center justify-center">Restore from file
-      <input type="file" accept=".json,application/json" className="sr-only" onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} /></label>
-    <button className="btn mt-2 w-full" onClick={images}>Download all images</button>
-    <p role="status" className="mt-2">{msg}</p>
-    <Link to="/timer-test" className="btn mt-6 flex items-center">Test the rest timer alert</Link>
-  </>;
+
+    <section className="card space-y-3 p-4">
+      <div>
+        <p className="label">Appearance</p>
+        <h2 className="text-[1.2rem]">Theme</h2>
+      </div>
+      <div className="space-y-2">
+        {themes.map(([t, label, note]) => <button key={t} aria-pressed={s.theme === t}
+          className={`flex min-h-12 w-full items-center justify-between rounded-[14px] border px-4 text-left transition ${s.theme === t ? 'border-accent2/30 bg-[#F3F8F7]' : 'border-line bg-surface'}`}
+          onClick={() => db.settings.put({ ...s, theme: t })}>
+          <span>
+            <span className="block text-sm font-semibold text-ink">{label}</span>
+            <span className="block text-xs text-muted">{note}</span>
+          </span>
+          <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${s.theme === t ? 'border-accent bg-accent text-onaccent' : 'border-[#CFCBC2] bg-white'}`}>
+            {s.theme === t && <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>}
+          </span>
+        </button>)}
+      </div>
+    </section>
+
+    <section className="card space-y-3 p-4">
+      <div>
+        <p className="label">Workout</p>
+        <h2 className="text-[1.2rem]">Rest timer</h2>
+      </div>
+      <label className="block">
+        <span className="label">Default rest (seconds)</span>
+        <input type="number" inputMode="numeric" min={15} step={15} className="field" value={s.defaultRestSeconds}
+          onChange={e => db.settings.put({ ...s, defaultRestSeconds: +e.target.value })} />
+      </label>
+    </section>
+
+    <section className="card space-y-3 p-4">
+      <div>
+        <p className="label">Data</p>
+        <h2 className="text-[1.2rem]">Backup</h2>
+        <p className="mt-1 text-sm text-muted">Keep your training history safe.</p>
+      </div>
+      <button className="btn w-full" onClick={exportBackup}>Export backup</button>
+      <label className="btn w-full cursor-pointer">Restore from file
+        <input type="file" accept=".json,application/json" className="sr-only" onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} /></label>
+      <button className="btn w-full" onClick={images}>Download all images</button>
+      {msg && <p role="status" className="rounded-[12px] bg-bg px-3 py-2.5 text-sm text-muted">{msg}</p>}
+    </section>
+
+    <Link to="/timer-test" className="btn w-full">Test the rest timer alert</Link>
+  </div>;
 }
